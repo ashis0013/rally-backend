@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"log"
 	"net/http"
+	"os"
 
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
@@ -27,7 +28,12 @@ func main() {
 	e := echo.New()
 	e.Use(middleware.Logger())
 	e.Use(middleware.Recover())
-	e.Use(middleware.CORS())
+	e.Use(middleware.CORSWithConfig(middleware.CORSConfig{
+		AllowOrigins:     []string{"*"}, // For testing; restrict in production
+		AllowMethods:     []string{echo.GET, echo.POST, echo.PUT, echo.DELETE},
+		AllowHeaders:     []string{echo.HeaderContentType, echo.HeaderAuthorization},
+		AllowCredentials: true,
+	}))
 
 	// Routes
 	e.GET("/", home)
@@ -36,9 +42,14 @@ func main() {
 	e.GET("/api/rooms", listRooms)
 	e.GET("/ws/:roomId", handleWebSocket)
 
-	// Start server
-	log.Println("Server starting on :8080")
-	e.Logger.Fatal(e.Start(":8080"))
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	// Start server - Use 0.0.0.0 for Render
+	log.Printf("Server starting on :%s", port)
+	e.Logger.Fatal(e.Start("0.0.0.0:" + port))
 }
 
 func home(c echo.Context) error {

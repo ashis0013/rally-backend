@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"time"
 
 	"github.com/gorilla/websocket"
 	"github.com/labstack/echo/v4"
@@ -11,8 +12,13 @@ import (
 
 var upgrader = websocket.Upgrader{
 	CheckOrigin: func(r *http.Request) bool {
-		return true // Allow all origins in development
+		// Allow all origins for testing
+		return true
 	},
+	// Add these for better compatibility
+	HandshakeTimeout: 10 * time.Second,
+	ReadBufferSize:   1024,
+	WriteBufferSize:  1024,
 }
 
 // WebSocketConn wraps a websocket connection
@@ -342,4 +348,3 @@ func mustMarshal(v interface{}) json.RawMessage {
 	}
 	return json.RawMessage(data)
 }
-
